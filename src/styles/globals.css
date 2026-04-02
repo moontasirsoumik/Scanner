@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  /* Typography */
+  --font-sans: "Satoshi", "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "General Sans", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Colors — Dark mode (default) */
+  --color-surface-root: #0C0C0E;
+  --color-surface-raised: #161619;
+  --color-surface-overlay: #1E1E22;
+  --color-surface-sunken: #08080A;
+
+  /* Colors — Text */
+  --color-text-primary: #F0EDE6;
+  --color-text-secondary: #8A877F;
+  --color-text-tertiary: #5C5A55;
+
+  /* Colors — Accent (Amber) */
+  --color-accent: #E8A634;
+  --color-accent-hover: #F0B94D;
+  --color-accent-muted: oklch(from #E8A634 l c h / 0.12);
+  --color-accent-text: #0C0C0E;
+
+  /* Colors — Semantic */
+  --color-success: #4ADE80;
+  --color-warning: #FBBF24;
+  --color-error: #F87171;
+  --color-info: #60A5FA;
+
+  /* Colors — Borders */
+  --color-border-subtle: oklch(from white l c h / 0.04);
+  --color-border-default: oklch(from white l c h / 0.07);
+  --color-border-strong: oklch(from white l c h / 0.12);
+
+  /* Easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-quint: cubic-bezier(0.64, 0, 0.78, 0);
+
+  /* Animation durations */
+  --duration-instant: 75ms;
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 400ms;
+  --duration-emphasis: 600ms;
+}
+
+/* Base resets */
+*,
+*::before,
+*::after {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  color-scheme: dark;
+  background-color: var(--color-surface-root);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-root);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Light mode overrides */
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-surface-root: #F7F6F3;
+    --color-surface-raised: #FFFFFF;
+    --color-surface-overlay: #FFFFFF;
+    --color-surface-sunken: #EDECE8;
+    --color-text-primary: #1A1916;
+    --color-text-secondary: #6B6860;
+    --color-text-tertiary: #9C998F;
+    --color-border-subtle: oklch(from black l c h / 0.04);
+    --color-border-default: oklch(from black l c h / 0.07);
+    --color-border-strong: oklch(from black l c h / 0.12);
+  }
+  html {
+    color-scheme: light;
+  }
+}
+
+/* Utility: safe area padding */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Capture flash animation */
+@keyframes capture-flash {
+  0% { opacity: 0; }
+  30% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+.animate-capture-flash {
+  animation: capture-flash 300ms var(--ease-out-expo) forwards;
+}
+
+/* Pulse ring for auto-capture */
+@keyframes pulse-ring {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.03); opacity: 0.8; }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1.5s var(--ease-out-expo) infinite;
+}
