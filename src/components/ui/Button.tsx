@@ -9,16 +9,16 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-text hover:bg-accent-hover active:scale-[0.97]',
+  primary: 'bg-white text-black hover:bg-neutral-200 active:scale-[0.97]',
   secondary:
-    'bg-surface-raised text-text-primary border border-border-default hover:bg-surface-overlay active:scale-[0.97]',
-  ghost: 'text-text-secondary hover:text-text-primary hover:bg-surface-raised active:scale-[0.97]',
+    'bg-transparent text-text-primary border border-border-strong hover:bg-white/5 active:scale-[0.97]',
+  ghost: 'text-text-secondary hover:text-text-primary hover:bg-white/5 active:scale-[0.97]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-sm rounded-lg',
-  md: 'h-11 px-4 text-base rounded-lg',
-  lg: 'h-13 px-6 text-lg rounded-xl',
+  sm: 'h-8 px-3.5 text-xs rounded-full gap-1.5',
+  md: 'h-10 px-5 text-sm rounded-full gap-2',
+  lg: 'h-12 px-6 text-sm rounded-full gap-2',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -28,9 +28,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={`
           inline-flex items-center justify-center font-medium
-          transition-all duration-[150ms] ease-[var(--ease-out-expo)]
-          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
-          disabled:opacity-40 disabled:pointer-events-none
+          transition-[transform,background-color,border-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)]
+          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
+          disabled:opacity-30 disabled:pointer-events-none
           ${variantClasses[variant]} ${sizeClasses[size]} ${className}
         `}
         {...props}

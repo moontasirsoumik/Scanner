@@ -6,7 +6,7 @@ interface GalleryButtonProps {
   onImageSelected: (file: File) => void;
 }
 
-/** Button to import an image from the device gallery */
+/** Import image from device gallery */
 export function GalleryButton({ onImageSelected }: GalleryButtonProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -14,9 +14,10 @@ export function GalleryButton({ onImageSelected }: GalleryButtonProps) {
     <>
       <IconButton
         aria-label="Import from gallery"
+        size="sm"
         onClick={() => inputRef.current?.click()}
       >
-        <ImagePlus size={24} strokeWidth={1.75} />
+        <ImagePlus size={20} strokeWidth={1.75} />
       </IconButton>
       <input
         ref={inputRef}

@@ -9,14 +9,11 @@ interface EdgeOverlayProps {
 
 const STATUS_COLORS: Record<DetectionStatus, string> = {
   searching: 'transparent',
-  unstable: '#FBBF24',
-  locked: '#E8A634',
+  unstable: '#888888',
+  locked: '#ffffff',
 };
 
-/**
- * SVG overlay that visualizes detected document edges on the camera feed.
- * Amber glow when locked, yellow when unstable, invisible when searching.
- */
+/** SVG edge overlay — white glow when document locked */
 export function EdgeOverlay({ corners, status, width, height }: EdgeOverlayProps) {
   if (!corners || status === 'searching') return null;
 
@@ -39,7 +36,7 @@ export function EdgeOverlay({ corners, status, width, height }: EdgeOverlayProps
     >
       <defs>
         <filter id="edge-glow">
-          <feGaussianBlur stdDeviation="2" />
+          <feGaussianBlur stdDeviation="3" />
         </filter>
       </defs>
 
@@ -49,18 +46,18 @@ export function EdgeOverlay({ corners, status, width, height }: EdgeOverlayProps
         fill="none"
         stroke={color}
         strokeWidth="4"
-        strokeOpacity="0.4"
+        strokeOpacity="0.2"
         filter="url(#edge-glow)"
       />
 
       {/* Sharp edge line */}
       <polygon
         points={points}
-        fill={`${color}10`}
+        fill={`${color}06`}
         stroke={color}
-        strokeWidth="2"
+        strokeWidth="1.5"
         strokeLinejoin="round"
-        className={status === 'locked' ? 'animate-pulse-ring' : ''}
+        strokeOpacity="0.8"
       />
 
       {/* Corner dots */}
@@ -70,10 +67,10 @@ export function EdgeOverlay({ corners, status, width, height }: EdgeOverlayProps
             key={i}
             cx={p.x * width}
             cy={p.y * height}
-            r="6"
+            r="5"
             fill={color}
             stroke="white"
-            strokeWidth="2"
+            strokeWidth="1.5"
           />
         ),
       )}

@@ -2,22 +2,22 @@ import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useScanStore } from '../store/scanStore';
 import { useOpenCV } from '../hooks/useOpenCV';
-import { PageHeader } from '../components/layout/PageHeader';
 import { CropEditor } from '../components/editor/CropEditor';
 import { FilterPanel } from '../components/editor/FilterPanel';
 import { RotateControls } from '../components/editor/RotateControls';
 import { OcrPanel } from '../components/ocr/OcrPanel';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
+import { ZoomableImage } from '../components/ui/ZoomableImage';
 import { correctPerspective } from '../lib/opencv/perspectiveCorrection';
 import { applyFilter } from '../lib/opencv/imageFilters';
 import { loadImage, imageToCanvas, canvasToObjectUrl, rotateCanvas } from '../lib/utils/imageUtils';
 import type { Quadrilateral, FilterType } from '../types/scan';
-import { Check } from 'lucide-react';
+import { ChevronLeft, Check, Crop, Palette, FileText } from 'lucide-react';
 
 type EditTab = 'crop' | 'filter' | 'ocr';
 
-/** Editor page: crop, filter, rotate, OCR for a single page */
+/** Editor page — immersive full-bleed with floating nav + bottom tab pills */
 export function EditPage() {
   const navigate = useNavigate();
   const pages = useScanStore((s) => s.pages);
@@ -38,7 +38,6 @@ export function EditPage() {
     loadCV();
   }, [loadCV]);
 
-  // Redirect if no pages
   useEffect(() => {
     if (!page) navigate('/', { replace: true });
   }, [page, navigate]);
@@ -103,7 +102,6 @@ export function EditPage() {
       const url = await canvasToObjectUrl(corrected);
       updatePageCropped(page.id, url);
 
-      // Apply current filter to the cropped image
       const cropped = await loadImage(url);
       const croppedCanvas = imageToCanvas(cropped);
       const filtered = applyFilter(croppedCanvas, page.filter);
@@ -129,83 +127,107 @@ export function EditPage() {
 
   const previewUrl = page.filteredUrl ?? page.croppedUrl ?? page.originalUrl;
 
-  return (
-    <div className="flex flex-col flex-1">
-      <PageHeader
-        title={`Edit Page ${currentIndex + 1}`}
-        onBack={() => navigate(-1)}
-        action={
-          <Button variant="primary" size="sm" onClick={handleDone} className="gap-1.5">
-            <Check size={16} strokeWidth={1.75} />
-            Done
-          </Button>
-        }
-      />
+  const TAB_CONFIG = [
+    { key: 'crop' as const, icon: Crop, label: 'Crop' },
+    { key: 'filter' as const, icon: Palette, label: 'Filter' },
+    { key: 'ocr' as const, icon: FileText, label: 'OCR' },
+  ];
 
-      {/* Tab selector */}
-      <div className="flex border-b border-border-subtle">
-        {(['crop', 'filter', 'ocr'] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`
-              flex-1 py-2.5 text-sm font-medium capitalize
-              border-b-2 transition-colors duration-[150ms]
-              ${tab === t
-                ? 'border-accent text-accent'
-                : 'border-transparent text-text-tertiary hover:text-text-secondary'}
-            `}
-          >
-            {t === 'ocr' ? 'OCR' : t}
-          </button>
-        ))}
+  return (
+    <div className="flex flex-col flex-1 overflow-hidden relative bg-black">
+      {/* Floating top bar */}
+      <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 pt-3 pointer-events-none">
+        <button
+          onClick={() => navigate(-1)}
+          aria-label="Go back"
+          className="pointer-events-auto flex items-center gap-0.5 h-8 pl-1.5 pr-3 rounded-full bg-black/50 backdrop-blur-lg text-white text-xs font-medium active:scale-[0.96] transition-transform duration-[var(--duration-instant)]"
+        >
+          <ChevronLeft size={16} strokeWidth={2} />
+          Back
+        </button>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={handleDone}
+          className="pointer-events-auto"
+        >
+          <Check size={14} strokeWidth={2.5} />
+          Done
+        </Button>
       </div>
 
-      {/* Content area */}
+      {/* Content — fills remaining viewport */}
       {isProcessing && (
-        <div className="flex items-center justify-center p-6">
+        <div className="flex-1 flex items-center justify-center">
           <Spinner label="Processing..." />
         </div>
       )}
 
       {!isProcessing && tab === 'crop' && (
-        <>
-          <CropEditor
-            imageUrl={page.originalUrl}
-            initialCorners={page.corners}
-            onCornersChange={handleCornersChange}
-          />
-          <div className="p-4 border-t border-border-subtle flex items-center justify-between">
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-hidden pt-12">
+            <CropEditor
+              imageUrl={page.originalUrl}
+              initialCorners={page.corners}
+              onCornersChange={handleCornersChange}
+            />
+          </div>
+          <div className="shrink-0 px-4 py-2.5 flex items-center justify-between bg-black border-t border-border-subtle">
             <RotateControls rotation={page.rotation} onRotate={handleRotate} />
             {isOpenCVReady && (
-              <Button variant="primary" size="sm" onClick={handleApplyCrop} className="gap-1.5">
-                <Check size={16} strokeWidth={1.75} />
+              <Button variant="primary" size="sm" onClick={handleApplyCrop}>
+                <Check size={14} strokeWidth={2.5} />
                 Apply Crop
               </Button>
             )}
           </div>
-        </>
+        </div>
       )}
 
       {!isProcessing && tab === 'filter' && (
-        <>
-          <div className="flex-1 flex items-center justify-center p-4 bg-surface-root">
-            <img
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 min-h-0 pt-14 p-3 bg-black">
+            <ZoomableImage
+              key={previewUrl}
               src={previewUrl}
               alt="Filtered preview"
-              className="max-w-full max-h-full object-contain rounded-lg"
+              className="w-full h-full"
             />
           </div>
-          <FilterPanel
-            imageUrl={page.croppedUrl ?? page.originalUrl}
-            currentFilter={page.filter}
-            onFilterChange={handleFilterChange}
-            isOpenCVReady={isOpenCVReady}
-          />
-        </>
+          <div className="shrink-0 border-t border-border-subtle bg-black">
+            <FilterPanel
+              imageUrl={page.croppedUrl ?? page.originalUrl}
+              currentFilter={page.filter}
+              onFilterChange={handleFilterChange}
+              isOpenCVReady={isOpenCVReady}
+            />
+          </div>
+        </div>
       )}
 
       {!isProcessing && tab === 'ocr' && <OcrPanel pageId={page.id} />}
+
+      {/* Bottom tab pills — floating */}
+      <div className="shrink-0 flex justify-center pb-safe bg-black">
+        <div className="flex gap-1 p-1 mb-2 rounded-full bg-surface-overlay border border-border-subtle">
+          {TAB_CONFIG.map(({ key, icon: Icon, label }) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={`
+                flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium
+                transition-[background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)]
+                ${tab === key
+                  ? 'bg-white text-black'
+                  : 'text-text-secondary hover:text-white'}
+              `}
+            >
+              <Icon size={13} strokeWidth={2} />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

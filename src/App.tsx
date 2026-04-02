@@ -4,6 +4,7 @@ import { ToastProvider } from './components/ui/Toast';
 import { lazy, Suspense } from 'react';
 import { Spinner } from './components/ui/Spinner';
 
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const ScanPage = lazy(() => import('./pages/ScanPage').then((m) => ({ default: m.ScanPage })));
 const EditPage = lazy(() => import('./pages/EditPage').then((m) => ({ default: m.EditPage })));
 const ReviewPage = lazy(() => import('./pages/ReviewPage').then((m) => ({ default: m.ReviewPage })));
@@ -25,6 +26,14 @@ export function App() {
           <Route element={<AppShell />}>
             <Route
               index
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <HomePage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="scan"
               element={
                 <Suspense fallback={<PageFallback />}>
                   <ScanPage />

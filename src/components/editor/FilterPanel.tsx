@@ -76,23 +76,23 @@ export function FilterPanel({
   }, []);
 
   return (
-    <div className="flex gap-[2px] px-4 py-3">
+    <div className="flex gap-1.5 px-4 py-3">
       {FILTERS.map((f) => (
         <button
           key={f.type}
           onClick={() => onFilterChange(f.type)}
           className={`
-            flex-1 flex flex-col items-center gap-1.5 rounded-lg p-1.5
-            transition-all duration-[150ms] ease-[var(--ease-out-expo)]
-            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
+            flex-1 flex flex-col items-center gap-1.5 rounded-xl p-1.5
+            transition-[background-color,border-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)]
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
             ${currentFilter === f.type
-              ? 'ring-2 ring-accent bg-accent-muted'
-              : 'hover:bg-surface-raised'}
+              ? 'bg-white/10 ring-1 ring-white/30'
+              : 'hover:bg-white/5'}
           `}
           aria-label={`Apply ${f.label} filter`}
           aria-pressed={currentFilter === f.type}
         >
-          <div className="w-full aspect-[3/4] rounded-md overflow-hidden bg-surface-sunken">
+          <div className="w-full aspect-[3/4] rounded-lg overflow-hidden bg-surface-overlay">
             {thumbnails[f.type] && (
               <img
                 src={thumbnails[f.type]}
@@ -102,8 +102,8 @@ export function FilterPanel({
             )}
           </div>
           <span
-            className={`text-xs ${
-              currentFilter === f.type ? 'text-accent' : 'text-text-secondary'
+            className={`text-[10px] font-medium ${
+              currentFilter === f.type ? 'text-white' : 'text-text-secondary'
             }`}
           >
             {f.label}

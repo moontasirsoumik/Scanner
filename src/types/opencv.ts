@@ -1,8 +1,9 @@
 /** OpenCV.js type declarations for the subset we use */
 
 export interface OpenCVModule {
-  Mat: new () => CvMat;
+  Mat: new (...args: unknown[]) => CvMat;
   MatVector: new () => CvMatVector;
+  Scalar: new (...args: number[]) => CvScalar;
   imread: (canvas: HTMLCanvasElement) => CvMat;
   imshow: (canvas: HTMLCanvasElement, mat: CvMat) => void;
   cvtColor: (src: CvMat, dst: CvMat, code: number) => void;
@@ -49,6 +50,14 @@ export interface OpenCVModule {
     normType: number,
   ) => void;
 
+  /* Morphological operations */
+  getStructuringElement: (shape: number, ksize: CvSize) => CvMat;
+  morphologyEx: (src: CvMat, dst: CvMat, op: number, kernel: CvMat) => void;
+
+  /* Arithmetic */
+  max: (src1: CvMat, src2: CvMat, dst: CvMat) => void;
+  divide: (src1: CvMat, src2: CvMat, dst: CvMat, scale?: number) => void;
+
   /* Constants */
   COLOR_RGBA2GRAY: number;
   COLOR_GRAY2RGBA: number;
@@ -59,6 +68,8 @@ export interface OpenCVModule {
   COLOR_BGR2GRAY: number;
   COLOR_RGBA2BGR: number;
   COLOR_BGR2RGBA: number;
+  COLOR_RGB2Lab: number;
+  COLOR_Lab2RGB: number;
   RETR_EXTERNAL: number;
   CHAIN_APPROX_SIMPLE: number;
   CV_32FC2: number;
@@ -67,6 +78,13 @@ export interface OpenCVModule {
   THRESH_BINARY: number;
   ADAPTIVE_THRESH_GAUSSIAN_C: number;
   NORM_MINMAX: number;
+  MORPH_CLOSE: number;
+  MORPH_OPEN: number;
+  MORPH_ELLIPSE: number;
+}
+
+export interface CvScalar {
+  [index: number]: number;
 }
 
 export interface CvMat {
@@ -80,6 +98,8 @@ export interface CvMat {
   delete: () => void;
   clone: () => CvMat;
   roi: (rect: CvRect) => CvMat;
+  copyTo: (dst: CvMat) => void;
+  convertTo: (dst: CvMat, rtype: number, alpha?: number, beta?: number) => void;
   intPtr: (row: number, col: number) => number[];
   floatPtr: (row: number, col: number) => number[];
 }

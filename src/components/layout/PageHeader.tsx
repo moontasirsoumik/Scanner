@@ -1,5 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
-import { IconButton } from '../ui/IconButton';
+import { ChevronLeft } from 'lucide-react';
 
 interface PageHeaderProps {
   title: string;
@@ -7,17 +6,24 @@ interface PageHeaderProps {
   action?: React.ReactNode;
 }
 
-/** Minimal top bar: back arrow + title + optional action */
+/** Floating transparent header — overlays content, no solid background */
 export function PageHeader({ title, onBack, action }: PageHeaderProps) {
   return (
-    <header className="h-11 flex items-center px-4 gap-3 bg-surface-root border-b border-border-subtle shrink-0">
-      {onBack && (
-        <IconButton aria-label="Go back" size="sm" onClick={onBack}>
-          <ArrowLeft size={20} strokeWidth={1.75} />
-        </IconButton>
+    <header className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 pt-3 pb-2 pointer-events-none">
+      {onBack ? (
+        <button
+          onClick={onBack}
+          aria-label="Go back"
+          className="pointer-events-auto flex items-center gap-0.5 h-8 pl-1.5 pr-3 rounded-full bg-surface-overlay/70 backdrop-blur-xl border border-border-subtle text-text-primary text-xs font-medium active:scale-[0.96] transition-transform duration-[var(--duration-instant)]"
+        >
+          <ChevronLeft size={16} strokeWidth={2} />
+          <span className="sr-only">{title}</span>
+          Back
+        </button>
+      ) : (
+        <div />
       )}
-      <h1 className="flex-1 text-base font-medium font-display truncate">{title}</h1>
-      {action}
+      {action && <div className="pointer-events-auto">{action}</div>}
     </header>
   );
 }

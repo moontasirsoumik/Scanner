@@ -9,14 +9,14 @@ export function ProgressBar({ progress, label }: ProgressBarProps) {
   return (
     <div className="w-full">
       {label && (
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-text-secondary">{label}</span>
-          <span className="text-sm text-text-secondary">{percent}%</span>
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-xs text-text-tertiary">{label}</span>
+          <span className="text-xs font-mono text-text-tertiary">{percent}%</span>
         </div>
       )}
-      <div className="h-[3px] w-full bg-surface-sunken rounded-full overflow-hidden">
+      <div className="h-0.5 w-full bg-white/6 rounded-full overflow-hidden">
         <div
-          className="h-full bg-accent rounded-full transition-all duration-[250ms] ease-[var(--ease-out-expo)]"
+          className="h-full bg-white rounded-full transition-[width] duration-[var(--duration-normal)] ease-[var(--ease-out-expo)]"
           style={{ width: `${percent}%` }}
           role="progressbar"
           aria-valuenow={percent}

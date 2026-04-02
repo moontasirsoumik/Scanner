@@ -88,10 +88,10 @@ export function CameraView({ onCapture }: CameraViewProps) {
   if (cameraError) {
     return (
       <div className="flex-1 flex items-center justify-center p-6 bg-surface-root">
-        <div className="text-center space-y-3">
-          <p className="text-text-primary text-lg">{cameraError}</p>
+        <div className="text-center space-y-4">
+          <p className="text-text-primary text-sm">{cameraError}</p>
           <GalleryButton onImageSelected={handleGalleryImport} />
-          <p className="text-text-tertiary text-sm">Or import an image from your gallery</p>
+          <p className="text-text-tertiary text-xs">Or import an image from your gallery</p>
         </div>
       </div>
     );
@@ -99,7 +99,7 @@ export function CameraView({ onCapture }: CameraViewProps) {
 
   return (
     <div className="flex-1 flex flex-col bg-black relative overflow-hidden">
-      {/* Camera preview */}
+      {/* Camera preview — full bleed */}
       <div className="flex-1 relative">
         <video
           ref={videoRef}
@@ -124,17 +124,17 @@ export function CameraView({ onCapture }: CameraViewProps) {
 
         {/* OpenCV loading indicator */}
         {isOpenCVLoading && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2">
-            <div className="bg-surface-overlay/80 backdrop-blur-xl px-4 py-2 rounded-lg">
-              <Spinner label="Loading scanner..." size={16} />
+          <div className="absolute top-14 left-1/2 -translate-x-1/2">
+            <div className="bg-black/60 backdrop-blur-xl px-3 py-1.5 rounded-full">
+              <Spinner label="Loading scanner..." size={14} />
             </div>
           </div>
         )}
       </div>
 
-      {/* Bottom controls — always dark */}
-      <div className="bg-surface-root/95 backdrop-blur-xl border-t border-border-subtle pb-safe">
-        <div className="flex items-center justify-around py-4 px-6">
+      {/* Floating bottom controls — over camera */}
+      <div className="absolute bottom-0 left-0 right-0 pb-safe">
+        <div className="flex items-center justify-center gap-8 py-5 px-6">
           <GalleryButton onImageSelected={handleGalleryImport} />
           <CaptureButton
             onCapture={handleCapture}
@@ -142,7 +142,7 @@ export function CameraView({ onCapture }: CameraViewProps) {
             disabled={!isReady}
           />
           {/* Spacer for symmetry */}
-          <div className="w-11" />
+          <div className="w-8" />
         </div>
       </div>
     </div>

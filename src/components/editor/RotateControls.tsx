@@ -6,7 +6,7 @@ interface RotateControlsProps {
   onRotate: (rotation: 0 | 90 | 180 | 270) => void;
 }
 
-/** Buttons to rotate the scanned page by 90° increments */
+/** Rotate buttons — compact for toolbar use */
 export function RotateControls({ rotation, onRotate }: RotateControlsProps) {
   const rotateLeft = () => {
     onRotate(((rotation - 90 + 360) % 360) as 0 | 90 | 180 | 270);
@@ -16,12 +16,12 @@ export function RotateControls({ rotation, onRotate }: RotateControlsProps) {
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <IconButton aria-label="Rotate left" onClick={rotateLeft}>
-        <RotateCcw size={20} strokeWidth={1.75} />
+    <div className="flex items-center gap-1">
+      <IconButton aria-label="Rotate left" size="sm" onClick={rotateLeft}>
+        <RotateCcw size={16} strokeWidth={1.75} />
       </IconButton>
-      <IconButton aria-label="Rotate right" onClick={rotateRight}>
-        <RotateCw size={20} strokeWidth={1.75} />
+      <IconButton aria-label="Rotate right" size="sm" onClick={rotateRight}>
+        <RotateCw size={16} strokeWidth={1.75} />
       </IconButton>
     </div>
   );

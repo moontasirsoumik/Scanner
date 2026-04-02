@@ -5,11 +5,11 @@ interface SpinnerProps {
   size?: number;
 }
 
-export function Spinner({ label, size = 20 }: SpinnerProps) {
+export function Spinner({ label, size = 16 }: SpinnerProps) {
   return (
-    <div className="flex items-center gap-3 text-text-secondary" role="status">
-      <Loader2 size={size} strokeWidth={1.75} className="animate-spin" />
-      <span className="text-sm">{label}</span>
+    <div className="flex items-center gap-2.5 text-text-secondary" role="status">
+      <Loader2 size={size} strokeWidth={1.5} className="animate-spin text-white/60" />
+      <span className="text-xs">{label}</span>
     </div>
   );
 }

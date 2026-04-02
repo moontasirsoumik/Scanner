@@ -4,12 +4,11 @@ import { useUiStore } from '../../store/uiStore';
 import { generatePdf } from '../../lib/pdf/pdfGenerator';
 import { canvasToBlob, loadImage, imageToCanvas } from '../../lib/utils/imageUtils';
 import { shareOrDownload } from '../../lib/share/shareHandler';
-import { Button } from '../ui/Button';
 import { Spinner } from '../ui/Spinner';
 import { FileDown, FileImage, Share2 } from 'lucide-react';
 import type { ExportFormat } from '../../types/scan';
 
-/** Export dialog — format selection and share/download */
+/** Export dialog — large format cards + export button */
 export function ExportDialog() {
   const pages = useScanStore((s) => s.pages);
   const showToast = useUiStore((s) => s.showToast);
@@ -26,7 +25,6 @@ export function ExportDialog() {
         await shareOrDownload(blob, 'pdf', 'application/pdf');
         showToast('PDF exported successfully');
       } else {
-        // Single JPG or multiple
         if (pages.length === 1) {
           const page = pages[0]!;
           const imageUrl = page.filteredUrl ?? page.croppedUrl ?? page.originalUrl;
@@ -35,7 +33,6 @@ export function ExportDialog() {
           const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
           await shareOrDownload(blob, 'jpg', 'image/jpeg');
         } else {
-          // Multiple pages — zip them
           const { zipSync } = await import('fflate');
           const files: Record<string, Uint8Array> = {};
 
@@ -65,35 +62,51 @@ export function ExportDialog() {
   }, [pages, format, showToast]);
 
   return (
-    <div className="flex flex-col gap-6 p-4">
-      <h2 className="text-lg font-medium font-display">Export Scan</h2>
+    <div className="shrink-0 bg-surface-raised border-t border-border-subtle rounded-t-3xl px-6 pt-5 pb-6 pb-safe">
+      {/* Handle */}
+      <div className="flex justify-center mb-4">
+        <div className="w-10 h-1 rounded-full bg-white/15" />
+      </div>
 
-      {/* Format selection */}
-      <div className="flex gap-2">
+      <h2 className="text-sm font-semibold text-white mb-4">Export as</h2>
+
+      {/* Format selection — horizontal pills */}
+      <div className="flex gap-2 mb-5">
         <FormatCard
-          icon={<FileDown size={24} strokeWidth={1.75} />}
+          icon={<FileDown size={18} strokeWidth={1.5} />}
           label="PDF"
-          description="Single file, ideal for documents"
+          description="Document"
           selected={format === 'pdf'}
           onClick={() => setFormat('pdf')}
         />
         <FormatCard
-          icon={<FileImage size={24} strokeWidth={1.75} />}
+          icon={<FileImage size={18} strokeWidth={1.5} />}
           label="JPG"
-          description={pages.length > 1 ? `${pages.length} images in a zip` : 'Single image file'}
+          description={pages.length > 1 ? `${pages.length} images` : 'Image'}
           selected={format === 'jpg'}
           onClick={() => setFormat('jpg')}
         />
       </div>
 
-      {/* Export button */}
+      {/* Export action */}
       {isExporting ? (
-        <Spinner label="Preparing export..." />
+        <div className="flex justify-center py-3">
+          <Spinner label="Preparing export..." />
+        </div>
       ) : (
-        <Button variant="primary" onClick={handleExport} className="gap-2 w-full">
-          <Share2 size={20} strokeWidth={1.75} />
+        <button
+          onClick={handleExport}
+          className="
+            w-full flex items-center justify-between
+            h-12 px-6 rounded-2xl
+            bg-white text-black font-semibold text-sm
+            active:scale-[0.98]
+            transition-transform duration-[var(--duration-instant)]
+          "
+        >
           Export {format.toUpperCase()}
-        </Button>
+          <Share2 size={16} strokeWidth={2} />
+        </button>
       )}
     </div>
   );
@@ -112,18 +125,20 @@ function FormatCard({ icon, label, description, selected, onClick }: FormatCardP
     <button
       onClick={onClick}
       className={`
-        flex-1 flex flex-col items-center gap-2 p-4 rounded-xl
-        border transition-all duration-[150ms] ease-[var(--ease-out-expo)]
-        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
+        flex-1 flex items-center gap-3 p-4 rounded-xl
+        border transition-[background-color,border-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)]
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
         ${selected
-          ? 'border-accent bg-accent-muted text-accent'
-          : 'border-border-default bg-surface-raised text-text-secondary hover:bg-surface-overlay'}
+          ? 'border-white/30 bg-white/8 text-white'
+          : 'border-border-default bg-surface-overlay text-text-secondary hover:bg-white/5'}
       `}
       aria-pressed={selected}
     >
       {icon}
-      <span className="text-base font-medium">{label}</span>
-      <span className="text-xs text-text-tertiary text-center">{description}</span>
+      <div className="flex flex-col items-start">
+        <span className="text-sm font-semibold">{label}</span>
+        <span className="text-[10px] text-text-secondary">{description}</span>
+      </div>
     </button>
   );
 }

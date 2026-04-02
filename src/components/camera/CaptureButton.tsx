@@ -6,10 +6,7 @@ interface CaptureButtonProps {
   disabled?: boolean;
 }
 
-/**
- * The hero capture button with amber ring and auto-capture progress arc.
- * 68px outer ring, 56px inner circle.
- */
+/** Capture button — 68px outer ring, solid white when locked */
 export function CaptureButton({ onCapture, status, disabled }: CaptureButtonProps) {
   const isLocked = status === 'locked';
 
@@ -21,10 +18,10 @@ export function CaptureButton({ onCapture, status, disabled }: CaptureButtonProp
       className="
         relative w-[68px] h-[68px] rounded-full
         flex items-center justify-center
-        active:scale-[0.96]
-        transition-transform duration-[75ms] ease-[var(--ease-out-expo)]
-        disabled:opacity-40 disabled:pointer-events-none
-        focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent
+        active:scale-[0.93]
+        transition-transform duration-[var(--duration-instant)] ease-[var(--ease-out-expo)]
+        disabled:opacity-30 disabled:pointer-events-none
+        focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white
       "
     >
       {/* Outer ring */}
@@ -38,8 +35,8 @@ export function CaptureButton({ onCapture, status, disabled }: CaptureButtonProp
           cy="34"
           r="32"
           fill="none"
-          stroke={isLocked ? '#E8A634' : '#F0EDE680'}
-          strokeWidth="3"
+          stroke={isLocked ? '#ffffff' : 'rgba(255,255,255,0.25)'}
+          strokeWidth="2"
           className={isLocked ? 'animate-pulse-ring' : ''}
         />
       </svg>
@@ -47,9 +44,9 @@ export function CaptureButton({ onCapture, status, disabled }: CaptureButtonProp
       {/* Inner capture circle */}
       <div
         className={`
-          w-14 h-14 rounded-full
-          transition-colors duration-[150ms] ease-[var(--ease-out-expo)]
-          ${isLocked ? 'bg-accent' : 'bg-text-primary'}
+          w-[52px] h-[52px] rounded-full
+          transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-expo)]
+          ${isLocked ? 'bg-white' : 'bg-white/80'}
         `}
       />
     </button>
